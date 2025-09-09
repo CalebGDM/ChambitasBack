@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard con Sidebar</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px;
+            background-color: #0b1762;
+            color: white;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .sidebar h2 {
+            margin-top: 0;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            margin: 15px 0;
+        }
+
+        .sidebar a:hover {
+            text-decoration: underline;
+        }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .image-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .image-card img {
+            width: 100%;
+            border-radius: 8px;
+        }
+
+        .image-card p {
+            margin: 10px 0 5px 0;
+            font-weight: bold;
+        }
+
+        .image-card a {
+            color: #1e90ff;
+            text-decoration: none;
+        }
+
+        .image-card a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 900px) {
+            .image-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .image-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>Mi Sidebar</h2>
+        <a href="#">Inicio</a>
+        <a href="#">Sección 1</a>
+        <a href="#">Sección 2</a>
+        <a href="#">Sección 3</a>
+    </div>
+
+    <div class="main">
+        <div class="image-grid">
+        </div>
+    </div>
+    <script>
+    // Cargar el archivo JSON externo
+    fetch("data.json")
+        .then(response => response.json())
+        .then(data => {
+            const grid = document.querySelector(".image-grid");
+            const sidebar = document.querySelector(".sidebar");
+
+            // 🔹 1. Limpiar contenido inicial
+            grid.innerHTML = "";
+            // Mantener el título y luego añadir dinámicamente
+            sidebar.innerHTML = "<h2>Categorías</h2>";
+
+            // 🔹 2. Llenar categorías en el sidebar
+            data.categorias.forEach(cat => {
+                const link = document.createElement("a");
+                link.href = "#"; // Aquí podrías hacer que filtre trabajadores por categoría
+                link.textContent = cat.nombre;
+                sidebar.appendChild(link);
+            });
+
+            // 🔹 3. Llenar trabajadores en las tarjetas
+            data.trabajadores.forEach(trabajador => {
+                const card = document.createElement("div");
+                card.classList.add("image-card");
+
+                card.innerHTML = `
+                    <img src="${trabajador.foto}" alt="${trabajador.nombre}">
+                    <p>${trabajador.nombre}</p>
+                    <p><small>⭐ ${trabajador.calificacion} | ${trabajador.experiencia}</small></p>
+                    <a href="./detalle.html?id=${trabajador.id}">Trabajo</a>
+                `;
+
+                grid.appendChild(card);
+            });
+        })
+        .catch(error => {
+            console.error("Error al cargar los datos:", error);
+        });
+</script>
+
+</body>
+</html>

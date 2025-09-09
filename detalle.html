@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil de Trabajador - Chambitas</title>
+    <link rel="stylesheet" href="chambitas2.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="contenedor-perfil">
+        <div class="encabezado">
+            <div class="foto-perfil">
+                <img id="fotoTrabajador" src="" alt="Foto de perfil">
+            </div>
+            <div class="info-basica">
+                <h1 id="nombreTrabajador">Nombre del Trabajador</h1>
+                <div class="categoria" id="categoriaTrabajador"></div>
+                <div class="calificacion" id="calificacionTrabajador">
+                    <span class="estrellas"></span>
+                    <span class="puntuacion"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="seccion">
+            <h2><i class="fas fa-id-card"></i> Información de Contacto</h2>
+            <div class="info-contacto">
+                <p><i class="fas fa-envelope"></i> <span id="emailTrabajador"></span></p>
+                <p><i class="fas fa-phone"></i> <span id="telefonoTrabajador"></span></p>
+            </div>
+        </div>
+
+        <div class="seccion">
+            <h2><i class="fas fa-briefcase"></i> Experiencia</h2>
+            <p id="experienciaTrabajador"></p>
+        </div>
+
+        <div class="seccion">
+            <h2><i class="fas fa-user"></i> Sobre Mí</h2>
+            <p id="bioTrabajador"></p>
+        </div>
+
+        <div class="seccion">
+            <h2><i class="fas fa-tools"></i> Servicios Ofrecidos</h2>
+            <div class="servicios" id="serviciosTrabajador">
+                <!-- Los servicios se cargarán dinámicamente -->
+            </div>
+        </div>
+
+        <div class="seccion">
+            <h2><i class="fas fa-comments"></i> Reseñas</h2>
+            <div class="resenas" id="resenasTrabajador">
+                <!-- Las reseñas se cargarán dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Función para obtener parámetros de la URL (?id=1)
+    function getQueryParam(param) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(param);
+    }
+
+    async function cargarPerfil() {
+        try {
+            const response = await fetch("data.json");
+            const data = await response.json();
+
+            const trabajadorId = parseInt(getQueryParam("id")) || 1; // default = 1
+            const trabajador = data.trabajadores.find(t => t.id === trabajadorId);
+
+            if (!trabajador) {
+                document.querySelector(".contenedor-perfil").innerHTML = "<h2>Trabajador no encontrado</h2>";
+                return;
+            }
+
+            // Obtener la categoría
+            const categoria = data.categorias.find(c => c.id === trabajador.categoria);
+
+            // Obtener trabajos relacionados
+            const trabajos = data.trabajos.filter(tr => trabajador.trabajos.includes(tr.id));
+
+            // Rellenar datos básicos
+            document.getElementById('nombreTrabajador').textContent = trabajador.nombre;
+            document.getElementById('fotoTrabajador').src = trabajador.foto;
+            document.getElementById('fotoTrabajador').alt = `Foto de ${trabajador.nombre}`;
+            document.getElementById('categoriaTrabajador').textContent = categoria ? categoria.nombre : "Sin categoría";
+            document.getElementById('emailTrabajador').textContent = trabajador.email;
+            document.getElementById('telefonoTrabajador').textContent = trabajador.telefono;
+            document.getElementById('experienciaTrabajador').textContent = trabajador.experiencia;
+            document.getElementById('bioTrabajador').textContent = trabajador.bio;
+
+            // Calificación con estrellas
+            const calificacion = document.querySelector('.calificacion .estrellas');
+            calificacion.innerHTML = '★'.repeat(Math.floor(trabajador.calificacion)) + 
+                                   '☆'.repeat(5 - Math.floor(trabajador.calificacion));
+            document.querySelector('.puntuacion').textContent = ` ${trabajador.calificacion}/5`;
+
+            // Servicios (trabajos del trabajador)
+            const serviciosContainer = document.getElementById('serviciosTrabajador');
+            serviciosContainer.innerHTML = "";
+            trabajos.forEach(servicio => {
+                const div = document.createElement('div');
+                div.className = 'servicio';
+                div.innerHTML = `
+                    <h3>${servicio.descripcion}</h3>
+                    <span class="precio">$${servicio.precio}</span>
+                    <p><strong>Disponibilidad:</strong> ${servicio.disponibilidad ? "Disponible" : "No disponible"}</p>
+                `;
+                serviciosContainer.appendChild(div);
+            });
+
+            // Reseñas (opcional: simulamos que los usuarios que contrataron dejaron reseñas)
+            const resenasContainer = document.getElementById('resenasTrabajador');
+            resenasContainer.innerHTML = "";
+            data.usuarios.forEach(usuario => {
+                if (usuario.trabajos_contratados.some(id => trabajos.find(tr => tr.id === id))) {
+                    const div = document.createElement('div');
+                    div.className = 'resena';
+                    div.innerHTML = `
+                        <div class="usuario-resena">
+                            <img src="${usuario.foto}" alt="${usuario.nombre}">
+                            <div>
+                                <h4>${usuario.nombre}</h4>
+                                <div class="estrellas-resena">${'★'.repeat(Math.floor(usuario.calificacion))}${'☆'.repeat(5-Math.floor(usuario.calificacion))}</div>
+                            </div>
+                        </div>
+                        <p>Usuario contrató un servicio y dejó calificación de ${usuario.calificacion}/5</p>
+                    `;
+                    resenasContainer.appendChild(div);
+                }
+            });
+
+        } catch (error) {
+            console.error("Error al cargar el perfil:", error);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', cargarPerfil);
+</script>
+
+</body>
+</html>
